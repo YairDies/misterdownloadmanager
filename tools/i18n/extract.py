@@ -132,6 +132,8 @@ PLACES = {
     "refreshdlg.rs": "the Refresh download address window",
     "scheduler.rs": "the Scheduler window",
     "settings.rs": "the settings",
+    "toolbar.rs": "the Customize toolbar window",
+    "toolbarmenu.rs": "the main window",
     "torrentdlg.rs": "the Add torrent window",
     "torrents.rs": "torrent downloads",
     "tray.rs": "the tray icon's menu",
@@ -513,6 +515,12 @@ fn dialog(ui: &mut Ui) {
     caption(3, "Saved as");
     shared_head(ui, "Speed");
     self.note(ui, "A method's label");
+    let c = crate::i18n::tn(
+        n,
+        // i18n: shown after a scan, e.g. "3 files" (a comma, a quote and a (bracket in a note)
+        "{n} file found",
+        "{n} files found",
+    );
 }
 ''',
     "b.rs": '''
@@ -545,6 +553,14 @@ def self_test():
     missing = want - found
     if missing:
         print(f"extract.py self-test: labels given through helpers not found: {sorted(missing)}")
+    # A plural whose translator note holds a comma keeps its plural form: the comma of a `//`
+    # comment is not an argument separator.
+    plural = next((c for c in call_pattern(sinks["a.rs"]).finditer(s) if c.group(1) == "tn"), None)
+    spans = split_args(s, plural.end() - 1)[0] if plural else []
+    forms = [literal(s, sp) for sp in spans[1:3]] if len(spans) >= 3 else []
+    if forms != ["{n} file found", "{n} files found"]:
+        print(f"extract.py self-test: a plural with a comma in its note lost its forms: {forms}")
+        return False
     return not missing
 
 
