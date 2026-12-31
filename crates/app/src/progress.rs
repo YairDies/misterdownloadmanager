@@ -1216,6 +1216,10 @@ impl Progress {
         // progress window keeps the focus when it fails, and a reader (NVDA) takes a live
         // region's news only from the window in front. The words stay until the next failure
         // says its own; the same words again clear it for one frame, so the change is heard.
+        // Going again (or done after all): the last failure is no longer true.
+        if self.announce.is_empty() && item.status != Status::Error {
+            self.announce_shown.clear();
+        }
         if !self.announce.is_empty() && self.announce_at.is_none() {
             self.announce_at =
                 Some(std::time::Instant::now() + std::time::Duration::from_millis(400));
